@@ -1194,7 +1194,11 @@ class Device:
     time_zone: datetime.tzinfo | None = field(
         default=None,
         metadata=json_config(
-            encoder=lambda value: value,
+            encoder=lambda value: (
+                datetime.datetime.now(value).strftime("%z")
+                if value is not None
+                else None
+            ),
             decoder=lambda value: datetime.datetime.strptime(value, "%z").tzinfo,
         ),
     )
@@ -1212,7 +1216,9 @@ class Device:
     errors: list[DeviceError] | None = field(
         default=None,
         metadata=json_config(
-            encoder=lambda value: value,
+            encoder=lambda value: (
+                None if value is None else [error.to_dict() for error in value]
+            ),
             decoder=lambda value: DeviceError.schema().load(value, many=True),  # type: ignore[attr-defined]  # noqa: E501  # pylint: disable=no-member
         ),
     )
@@ -1220,14 +1226,22 @@ class Device:
     salt: list[DailyUsageEntry] | None = field(
         default=None,
         metadata=json_config(
-            encoder=lambda value: value,
+            encoder=lambda value: (
+                None
+                if value is None
+                else DailyUsageEntry.schema().dump(value, many=True)  # type: ignore[attr-defined]  # noqa: E501  # pylint: disable=no-member
+            ),
             decoder=lambda value: DailyUsageEntry.schema().load(value, many=True),  # type: ignore[attr-defined]  # noqa: E501  # pylint: disable=no-member
         ),
     )
     water: list[DailyUsageEntry] | None = field(
         default=None,
         metadata=json_config(
-            encoder=lambda value: value,
+            encoder=lambda value: (
+                None
+                if value is None
+                else DailyUsageEntry.schema().dump(value, many=True)  # type: ignore[attr-defined]  # noqa: E501  # pylint: disable=no-member
+            ),
             decoder=lambda value: DailyUsageEntry.schema().load(value, many=True),  # type: ignore[attr-defined]  # noqa: E501  # pylint: disable=no-member
         ),
     )
